@@ -1,0 +1,23 @@
+{
+  "name": "lab3-selenium",
+  "version": "1.0.0",
+  "description": "Лабораторная работа 3 — Selenium",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "test": "node --test --test-concurrency=1",
+    "test:todo": "node --test test/todo.test.js",
+    "test:internet": "node --test test/internet.test.js",
+    "test:schedule": "node --test test/schedule.test.js",
+    "test:cart": "node --test test/cart.test.js"
+  },
+  "type": "module",
+  "dependencies": {
+    "selenium-webdriver": "4.27.0"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  }
+}
