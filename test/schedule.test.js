@@ -24,15 +24,25 @@ test('6. Политех: поиск группы и цветовое выдел�
     await driver.get('https://mospolytech.ru/');
     await closePromo(driver);
     // На главной есть видимая ссылка на раздел расписаний.
-    await click(driver, By.css('a.user-nav__item-link[href="/obuchauschimsya/raspisaniya/"]'));
+    const nav = By.css('a.user-nav__item-link[href="/obuchauschimsya/raspisaniya/"]');
+    try {
+      await click(driver, nav);
+    } catch (e) {
+      if (!(e instanceof error.ElementClickInterceptedError)) throw e;
+      await closePromo(driver);
+      await click(driver, nav);
+    }
     await driver.wait(until.urlContains('/obuchauschimsya/raspisaniya/'), WAIT);
+    console.log('Политех: раздел расписаний открыт');
 
     const scheduleLink = By.xpath("//a[@href='https://rasp.dmami.ru/' and normalize-space(.)='Смотрите на сайте']");
     const original = await openNewTab(driver, () => click(driver, scheduleLink));
     await driver.wait(until.urlContains('rasp.dmami.ru'), WAIT);
+    console.log('Политех: открыта новая вкладка расписания');
     const input = await visible(driver, By.css('input.groups:not(.input-dpo)'), 60000);
     await input.clear();
     await input.sendKeys(GROUP);
+    console.log('Политех: введена группа ' + GROUP);
     const found = By.css('.found-groups .group');
     const exact = await driver.wait(async () => {
       const shown = [];
@@ -44,6 +54,7 @@ test('6. Политех: поиск группы и цветовое выдел�
     }, 60000, 'В результатах должна отображаться только группа ' + GROUP);
     assert.equal((await exact.getText()).trim(), GROUP);
     await exact.click();
+    console.log('Политех: найдена единственная группа');
 
     await driver.wait(until.titleIs('Расписание ' + GROUP), WAIT);
     await visible(driver, By.css('.schedule .schedule-day'), 60000);
@@ -63,5 +74,5 @@ test('6. Политех: поиск группы и цветовое выдел�
     assert.notDeepEqual(todayColors, otherColors, 'Цвет текущего дня не отличается от обычного');
     await driver.close();
     await driver.switchTo().window(original);
-  });
+  }, { pageLoadStrategy: 'none' });
 });
